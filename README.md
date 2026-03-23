@@ -122,7 +122,8 @@ The full list of available flags for the customization of the command line could
 
 ```bash
 $ deepskin --help
-usage: deepskin [-h] [--version] [--input FILEPATH] [--verbose] [--mask] [--pwat]
+usage: deepskin [-h] [--version] [--input FILEPATH] [--verbose] [--mask]
+                [--pwat] [--mask-format {labels,rgb,onehot}] [--report REPORT_PATH]
 
 deepskin library - Wound analysis using smartphone images
 
@@ -136,6 +137,10 @@ optional arguments:
   --mask, -m            Evaluate the semantic segmentation mask using the Deepskin model; the resulting mask will be
                         saved to a png file in the same location of the input file
   --pwat, -p            Compute the PWAT score of the given wound-image
+  --mask-format {labels,rgb,onehot}
+                        Output format for the segmentation mask. Options: labels (2D integer label map), rgb (RGB
+                        visualization), onehot (3-channel one-hot encoded). Default: rgb
+  --report REPORT_PATH  Path to save the JSON segmentation report. If not specified, no report is generated.
 
 Deepskin Python package v0.0.1
 ```
@@ -149,17 +154,29 @@ For sake of completeness, a simple `deepskin` pipeline could be obtained by the 
 ```python
 from deepskin import wound_segmentation
 from deepskin import evaluate_PWAT_score
+from deepskin import generate_segmentation_report
+import cv2
 
 # load the image in any OpenCV supported fmt
 bgr = cv2.imread('/path/to/picture.png')
 # convert the image from BGR to RGB fmt
 rgb = bgr[..., ::-1]
-# get the wound segmentation mask
-wound_mask = wound_segmentation(img=rgb)
+
+# get the wound segmentation mask (default: RGB format)
+mask = wound_segmentation(img=rgb)
+
 # compute the wound PWAT
-pwat = evaluate_PWAT_score(img=rgb, wound_mask=wound_mask)
-# display the results
+pwat = evaluate_PWAT_score(img=rgb, mask=mask)
 print(f'PWAT score: {pwat:.3f}')
+
+# Alternative: get labels format (single-label semantic segmentation)
+# labels = wound_segmentation(img=rgb, output_format='labels')
+
+# Alternative: get softmax probabilities for confidence analysis
+# mask, softmax = wound_segmentation(img=rgb, return_softmax=True)
+
+# Generate segmentation report
+# report = generate_segmentation_report(labels=labels, softmax_probs=softmax)
 ```
 
 ## Table of contents

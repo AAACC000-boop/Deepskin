@@ -2,18 +2,22 @@
 # -*- coding: utf-8 -*-
 
 from .__version__ import __version__
-# import the segmentation model
 from .model import deepskin_model
-# import useful constant values
 from .model import MODEL_CHECKPOINT
-# import model checkpoint getter
 from .checkpoints import download_model_weights
-# import the wound segmentation algorithm
 from .segmentation import wound_segmentation
-# import the features for the wound monitoring
+from .segmentation import softmax_to_labels
+from .segmentation import softmax_to_onehot
+from .segmentation import softmax_to_rgb
+from .segmentation import labels_to_rgb
+from .segmentation import get_segmentation_output
 from .features import evaluate_features
-# import the PWAT evaluator for the wound scoring
 from .pwat import evaluate_PWAT_score
+from .segmentation_report import generate_segmentation_report
+from .segmentation_report import save_report
+from .segmentation_report import compute_class_statistics
+from .segmentation_report import compute_wound_bbox
+from .segmentation_report import compute_wound_confidence
 
 __author__  = ['Nico Curti']
 __email__ = ['nico.curti2@unibo.it']
